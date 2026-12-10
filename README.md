@@ -1,4 +1,6 @@
-# PLN — Atividade Extra 2.2: Chatbot de Intenções com BERT-Mini e Comparação com Métodos Clássicos
+# NLP — Extra Activity 2.2: Intent Chatbot with BERT-Mini and Comparison with Classical Methods
+
+*[Ler em Português](README.pt-br.md)*
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/aj1no/PLN_Atividade_Extra_2_2_Chatbot_Bert/blob/main/Aula09_Chatbot_Bert.ipynb)
 ![Python](https://img.shields.io/badge/Python-3.10+-blue.svg)
@@ -6,95 +8,96 @@
 ![Dataset](https://img.shields.io/badge/Dataset-BANKING77-green.svg)
 ![License](https://img.shields.io/badge/License-MIT-lightgrey.svg)
 
-Repositório referente à **Atividade Extra 2.2 (Aula prática 08 — Chatbot com BERT e comparação com métodos clássicos)** da disciplina de **Processamento de Linguagem Natural (PLN)**, complementar à [Atividade Extra 2.1 (`TF-IDF + LinearSVC`)](https://github.com/aj1no/PLN_Atividade_Extra_2_1_Chatbot_Classico).
+Repository for **Extra Activity 2.2 (Lab 08 — Chatbot with BERT and Comparison with Classical Methods)** in the **Natural Language Processing (NLP)** course, complementing [Extra Activity 2.1 (`TF-IDF + LinearSVC`)](https://github.com/aj1no/PLN_Atividade_Extra_2_1_Chatbot_Classico).
 
 ---
 
-## Informações Acadêmicas
+## Academic Information
 
-- **Curso:** Ciência de Dados (5º Semestre)
-- **Disciplina:** Processamento de Linguagem Natural (PLN)
+- **Program:** Data Science (5th Semester)
+- **Course:** Natural Language Processing (NLP)
 - **Professor:** Leonardo de Lellis Rossi
-- **Aluno:** Rodolfo Vinicius Cima Takemoto
-- **Atividade:** Notebook Extra 2.2 — Chatbot de Domínio Fechado com `BERT-Mini` (`google/bert_uncased_L-4_H-256_A-4`) e Comparação Crítica com `TF-IDF + LinearSVC`
+- **Student:** Rodolfo Vinicius Cima Takemoto
+- **Assignment:** Extra Notebook 2.2 — Closed-Domain Chatbot with `BERT-Mini` (`google/bert_uncased_L-4_H-256_A-4`) and Critical Comparison against `TF-IDF + LinearSVC`
 
 ---
 
-## Objetivos do Projeto
+## Project Objectives
 
-1. **Explicar** o funcionamento da **tokenização contextual** (subpalavras *WordPiece*, tokens especiais `[CLS]`, `[SEP]`, `[PAD]`, `attention_mask` e autoatenção bidirecional) e do processo de **fine-tuning** de uma arquitetura Transformer compacta.
-2. **Treinar e avaliar** o modelo pré-treinado **BERT-Mini** (`google/bert_uncased_L-4_H-256_A-4`: 4 camadas, dimensão oculta 256, 4 cabeças de atenção) na mesma divisão estratificada do dataset **BANKING77** (`8.502` exemplos de treino, `1.501` de validação, `3.080` de teste oficial e `77` intenções bancárias, `SEED = 42`).
-3. **Integrar o classificador** a um catálogo determinístico de respostas predefinidas com mecanismo de **fallback** baseado no quantil de 5% das probabilidades *softmax* das previsões corretas na validação (`threshold = 0,479`).
-4. **Comparar criticamente** qualidade preditiva, padrões de erro, robustez fora do domínio (OOD), convergência por época e custo computacional (tempo de treinamento, latência de inferência e requisitos de hardware GPU vs. CPU) com o chatbot clássico (`TF-IDF + LinearSVC`) desenvolvido na Atividade Extra 2.1.
+1. **Explain** how **contextual tokenization** (*WordPiece* subwords, special tokens `[CLS]`, `[SEP]`, `[PAD]`, `attention_mask`, and bidirectional self-attention) and **fine-tuning** work in a compact Transformer architecture.
+2. **Train and evaluate** the pretrained **BERT-Mini** model (`google/bert_uncased_L-4_H-256_A-4`: 4 layers, hidden size 256, 4 attention heads) on the exact same stratified split of the **BANKING77** dataset (`8,502` training examples, `1,501` validation, `3,080` official test, and `77` banking intents, `SEED = 42`).
+3. **Integrate the classifier** with a deterministic catalog of predefined responses and a **fallback** mechanism calibrated at the 5th percentile of *softmax* probabilities on correct validation predictions (`threshold = 0.479`).
+4. **Critically compare** predictive quality, error patterns, out-of-domain (OOD) robustness, per-epoch convergence, and computational cost (training time, inference latency, and GPU vs. CPU hardware requirements) against the classical chatbot (`TF-IDF + LinearSVC`) built in Extra Activity 2.1.
 
 ---
 
-## Principais Resultados
+## Key Results
 
-### 1. Comparação Quantitativa no Conjunto de Teste Oficial (`3.080` mensagens — Atividade 1)
+### 1. Quantitative Comparison on the Official Test Set (`3,080` messages — Activity 1)
 
-Ambos os modelos foram treinados exatamente nas mesmas **8.502 amostras de treino**, validados nas mesmas **1.501 amostras de validação** e avaliados nas **3.080 amostras do teste oficial** do BANKING77:
+Both models were trained on the exact same **8,502 training samples**, validated on the same **1,501 validation samples**, and evaluated on the **3,080 official test samples** of BANKING77:
 
-| Métrica | `TF-IDF (1,2) + LinearSVC` (CPU) | `BERT-Mini` Fine-Tuning 30 Épocas (GPU) | Diferença (`BERT - SVM`) |
+| Metric | `TF-IDF (1,2) + LinearSVC` (CPU) | `BERT-Mini` Fine-Tuning 30 Epochs (GPU) | Difference (`BERT - SVM`) |
 | :--- | :---: | :---: | :---: |
-| **Accuracy (Teste Oficial)** | 0,8860 (88,60%) | **0,8964 (89,64%)** | **+0,0104 (+1,04 p.p.)** |
-| **Precision macro (Teste Oficial)** | 0,8901 (89,01%) | **0,9002 (90,02%)** | **+0,0101 (+1,01 p.p.)** |
-| **Recall macro (Teste Oficial)** | 0,8860 (88,60%) | **0,8964 (89,64%)** | **+0,0104 (+1,04 p.p.)** |
-| **F1 macro (Teste Oficial)** | 0,8858 (88,58%) | **0,8963 (89,63%)** | **+0,0105 (+1,05 p.p.)** |
-| **Total de Erros no Teste (de 3.080)** | 351 (11,40%) | **319 (10,36%)** | **-32 erros (-9,12% rel.)** |
-| **Tempo Total de Treinamento** | **2,61 s** (CPU) | 218,40 s (GPU CUDA) | +215,78 s (**83,6x** mais lento) |
-| **Inferência em Lote (ms/mensagem)** | **0,0416 ms** (CPU) | 0,2455 ms (GPU CUDA) | +0,2039 ms (**5,9x** mais lento) |
+| **Accuracy (Official Test)** | 0.8860 (88.60%) | **0.8964 (89.64%)** | **+0.0104 (+1.04 p.p.)** |
+| **Macro Precision (Official Test)** | 0.8901 (89.01%) | **0.9002 (90.02%)** | **+0.0101 (+1.01 p.p.)** |
+| **Macro Recall (Official Test)** | 0.8860 (88.60%) | **0.8964 (89.64%)** | **+0.0104 (+1.04 p.p.)** |
+| **Macro F1 (Official Test)** | 0.8858 (88.58%) | **0.8963 (89.63%)** | **+0.0105 (+1.05 p.p.)** |
+| **Total Test Errors (out of 3,080)** | 351 (11.40%) | **319 (10.36%)** | **−32 errors (−9.12% rel.)** |
+| **Total Training Time** | **2.61 s** (CPU) | 218.40 s (CUDA GPU) | +215.78 s (**83.6×** slower) |
+| **Batch Inference (ms/message)** | **0.0416 ms** (CPU) | 0.2455 ms (CUDA GPU) | +0.2039 ms (**5.9×** slower) |
 
-- **Conclusão da Atividade 1:** O `BERT-Mini` superou o baseline clássico em todas as métricas de eficácia (**+1,05 p.p. em F1-macro** e **32 erros a menos** no teste oficial), ao custo de um tempo de treinamento **83,6 vezes superior** mesmo utilizando acelerador gráfico (`cuda`). Em operações bancárias de grande escala (milhões de atendimentos mensais), a redução de ~1 p.p. na taxa de erro justifica o treinamento offline em GPU; já em cenários de prototipação rápida, restrição de hardware (*CPU-only*) ou exigência de interpretabilidade linear imediata, o `TF-IDF + LinearSVC` permanece altamente competitivo.
-
----
-
-### 2. Generalização, Tokenização WordPiece e Análise de Erros (Atividade 2)
-
-- **Teste comparativo em 5 frases inéditas:**
-  - Ambos acertaram com alta confiança consultas diretas e paráfrases claras (`'I need to change my card PIN.'` $\to$ `change_pin`; `'Why has my transfer not arrived?'` $\to$ `transfer_not_received_by_recipient`) e rejeitaram a frase fora de domínio `'Can you tell me a joke?'` (`fallback = True`).
-  - Na frase com duplo erro de digitação `'My caard is not workng.'`, o tokenizador WordPiece fragmentou os termos em `['my', 'ca', '##ard', 'is', 'not', 'work', '##ng', '.']`. Como a subpalavra `'ca'` não preserva o embedding semântico de `'card'`, o `BERT-Mini` diluiu sua distribuição de probabilidades (`score = 0,124 < 0,479`, `fallback = True`), enquanto o `SVM` acertou `card_not_working` apoiado nos *n*-gramas intactos (`'is not'`).
-- **Três padrões de erro analisados no conjunto de teste do BERT-Mini:**
-  1. **Sobreposição entre intenções irmãs (ID 3: `"Is there a way to know when my card will arrive?"`):** Correta `card_arrival` vs. Prevista `card_delivery_estimate`. Fronteira semântica tênue entre rastrear a chegada do cartão e consultar o prazo estimado de entrega (e o par `why_verify_identity` $\leftrightarrow$ `verify_my_identity`, responsável por 23 erros somados).
-  2. **Múltiplos eventos na mesma sentença (ID 61: `"I've received my card so now I need to know how to sync it to the app."`):** Correta `card_linking` vs. Prevista `activate_my_card`. O contexto inicial de recebimento de cartão (`"received my card"`) dominou a autoatenção sobre a expressão coloquial `"sync it to the app"`.
-  3. **Subespecificação do canal da operação (ID 121: `"I made a currency exchange and think I was charged the wrong rate"`):** Correta `card_payment_wrong_exchange_rate` vs. Prevista `wrong_exchange_rate_for_cash_withdrawal`. A ausência das palavras `'card'` ou `'payment'` impede distinguir se o câmbio incorreto ocorreu em compra no cartão ou saque em espécie.
+- **Activity 1 Takeaway:** `BERT-Mini` outperformed the classical baseline on every effectiveness metric (**+1.05 p.p. in macro F1** and **32 fewer errors** on the official test set), at the cost of **83.6× longer training time** even with GPU acceleration (`cuda`). In large-scale banking operations (millions of monthly interactions), a ~1 p.p. error reduction justifies offline GPU training; for rapid prototyping, CPU-only environments, or strict linear interpretability requirements, `TF-IDF + LinearSVC` remains highly competitive.
 
 ---
 
-### 3. Fallback e Robustez Fora do Domínio — OOD (Atividade 4)
+### 2. Generalization, WordPiece Tokenization, and Error Analysis (Activity 2)
 
-- Com o limiar calibrado na validação em `threshold = 0,479` (quantil de 5% dos acertos na validação):
-  - Nas **5 mensagens puramente fora do domínio** (*receita de macarrão*, *dinossauros*, *física quântica*, *clima em Tóquio* e *Copa do Mundo*), o `BERT-Mini` rejeitou **4 de 5 (80,0%)**, contra **3 de 5 (60,0%)** do limiar de margem do `SVM`.
-  - Nas **3 mensagens fora do domínio com sobreposição de palavras cotidianas** (*motor do carro "not working"*, *livro da biblioteca "lost"* e *"arrival" do voo para Londres*), **ambos os modelos falharam nas 3 frases**, com o `BERT-Mini` atribuindo probabilidades *softmax* elevadas (`0,6842`, `0,7419` e `0,5893`, todas acima de `0,479`).
-- **Justificativa teórica:** Tanto a margem do `LinearSVC` quanto o `softmax` do `BERT` operam sob a **suposição de mundo fechado** ($\sum_{c=1}^{77} P(y=c|x) = 1$). A exponenciação do *softmax* amplifica qualquer logit ligeiramente ativado por palavras compartilhadas (*lost*, *not working*, *arrival*), gerando alta confiança aparente mesmo para entradas sem relação com serviços bancários.
-
----
-
-### 4. Convergência, Scheduler e Seleção de Época (Atividade 5)
-
-- O treinamento utilizou `AdamW` (`lr = 3e-5`), *warmup* linear nos primeiros **478 passos** (6% de 7.980 passos totais) e decaimento linear até `0,00e+00` na Época 30.
-- O `BERT-Mini` ultrapassou o `F1-macro` de validação do `TF-IDF (1,2) + LinearSVC` (`0,8910`) na **Época 23** (`0,8917`) e atingiu seu melhor checkpoint na **Época 28** (`val F1-macro = 0,8962`, `val Accuracy = 0,8974`), superando também o modelo de unigramas `TF-IDF (1,1) + LinearSVC` (`0,8955`).
-- O laço encerrou ao atingir `EPOCHS = 30` (pois após a Época 28 houve apenas 2 épocas sem ganho acima de `MIN_DELTA = 1e-4`, abaixo de `PATIENCE = 3`), restaurando automaticamente os pesos da **Época 28** sem qualquer consulta ao conjunto de teste oficial.
+- **Comparative test on 5 unseen utterances:**
+  - Both models answered direct queries and clear paraphrases with high confidence (`'I need to change my card PIN.'` $\to$ `change_pin`; `'Why has my transfer not arrived?'` $\to$ `transfer_not_received_by_recipient`) and rejected the out-of-domain prompt `'Can you tell me a joke?'` (`fallback = True`).
+  - On the double-typo utterance `'My caard is not workng.'`, WordPiece split the terms into `['my', 'ca', '##ard', 'is', 'not', 'work', '##ng', '.']`. Because `'ca'` loses the semantic embedding of `'card'`, `BERT-Mini` flattened its probability distribution (`score = 0.124 < 0.479`, `fallback = True`), whereas `SVM` correctly predicted `card_not_working` using intact *n*-grams (`'is not'`).
+- **Three error patterns analyzed on BERT-Mini's test predictions:**
+  1. **Sibling intent overlap (ID 3: `"Is there a way to know when my card will arrive?"`):** True `card_arrival` vs. Predicted `card_delivery_estimate`. Subtle semantic boundary between tracking arrival and checking delivery estimates (alongside `why_verify_identity` $\leftrightarrow$ `verify_my_identity`, accounting for 23 combined errors).
+  2. **Multiple events in a single utterance (ID 61: `"I've received my card so now I need to know how to sync it to the app."`):** True `card_linking` vs. Predicted `activate_my_card`. The opening card-receipt clause (`"received my card"`) dominated self-attention over the colloquial phrase `"sync it to the app"`.
+  3. **Underspecified transaction channel (ID 121: `"I made a currency exchange and think I was charged the wrong rate"`):** True `card_payment_wrong_exchange_rate` vs. Predicted `wrong_exchange_rate_for_cash_withdrawal`. Without words like `'card'` or `'payment'`, the utterance cannot distinguish card payment FX rates from cash withdrawal FX rates.
 
 ---
 
-## Estrutura do Repositório
+### 3. Fallback and Out-of-Domain (OOD) Robustness (Activity 4)
+
+- With the threshold calibrated on validation at `threshold = 0.479` (5th percentile of correct validation predictions):
+  - Across **5 purely out-of-domain messages** (*pasta recipe*, *dinosaurs*, *quantum physics*, *Tokyo weather*, and *World Cup*), `BERT-Mini` rejected **4 of 5 (80.0%)**, compared to **3 of 5 (60.0%)** for the `SVM` margin threshold.
+  - Across **3 out-of-domain messages sharing everyday lexical terms** (*car engine "not working"*, *library book "lost"*, and *London flight "arrival"*), **both models failed all 3**, with `BERT-Mini` assigning high *softmax* probabilities (`0.6842`, `0.7419`, and `0.5893`, all above `0.479`).
+- **Theoretical explanation:** Both `LinearSVC` margins and `BERT`'s *softmax* operate under the **closed-world assumption** ($\sum_{c=1}^{77} P(y=c|x) = 1$). Softmax exponentiation amplifies any logit slightly triggered by shared words (*lost*, *not working*, *arrival*), producing overconfident predictions even for non-banking inputs.
+
+---
+
+### 4. Convergence, Scheduler, and Epoch Selection (Activity 5)
+
+- Training used `AdamW` (`lr = 3e-5`), linear *warmup* over the first **478 steps** (6% of 7,980 total steps), and linear decay down to `0.00e+00` at Epoch 30.
+- `BERT-Mini` surpassed `TF-IDF (1,2) + LinearSVC`'s validation `F1-macro` (`0.8910`) at **Epoch 23** (`0.8917`) and reached its best checkpoint at **Epoch 28** (`val F1-macro = 0.8962`, `val Accuracy = 0.8974`), also outperforming unigram `TF-IDF (1,1) + LinearSVC` (`0.8955`).
+- The loop completed at `EPOCHS = 30` (with only 2 epochs without gain above `MIN_DELTA = 1e-4` after Epoch 28, below `PATIENCE = 3`), automatically restoring **Epoch 28** weights without touching the official test set.
+
+---
+
+## Repository Structure
 
 ```text
 PLN_Atividade_Extra_2_2_Chatbot_Bert/
-├── Aula09_Chatbot_Bert.ipynb   # Notebook completo com fine-tuning do BERT-Mini, saídas e 5 atividades
-├── README.md                   # Documentação acadêmica e síntese comparativa (BERT vs. SVM)
-├── LICENSE                     # Licença MIT
-└── .gitignore                  # Arquivos ignorados pelo Git
+├── Aula09_Chatbot_Bert.ipynb   # Full notebook with BERT-Mini fine-tuning, outputs, and 5 activities
+├── README.md                   # Academic documentation and comparative summary (English)
+├── README.pt-br.md             # Academic documentation and comparative summary (Portuguese)
+├── LICENSE                     # MIT License
+└── .gitignore                  # Git ignore rules
 ```
 
 ---
 
-## Como Executar
+## How to Run
 
-1. Clique no selo **Open in Colab** no topo deste README para abrir o notebook diretamente no Google Colab.
-2. No menu do Colab, selecione **Ambiente de execução > Alterar o tipo de ambiente de execução > GPU (T4)** para reproduzir o treinamento completo com as `8.502` amostras de treino.
-3. Ou execute localmente em um ambiente com Python 3.10+ e PyTorch com suporte a CUDA:
+1. Click the **Open in Colab** badge at the top of this README to open the notebook directly in Google Colab.
+2. In Colab, select **Runtime > Change runtime type > GPU (T4)** to reproduce full training on all `8,502` training samples.
+3. Or run locally in a Python 3.10+ environment with CUDA-enabled PyTorch:
    ```bash
    pip install "transformers>=4.44,<5" torch scikit-learn pandas matplotlib seaborn tqdm jupyter
    jupyter notebook Aula09_Chatbot_Bert.ipynb
@@ -102,9 +105,9 @@ PLN_Atividade_Extra_2_2_Chatbot_Bert/
 
 ---
 
-## Relato de Uso de Ferramentas de IA
+## AI Tools Disclosure
 
-Conforme exigido nas instruções da disciplina:
+As required by course guidelines:
 
-- **Ferramenta:** ChatGPT — *Utilizado para melhorar escrita e fluídez do texto.*
-- **Ferramenta:** Gemini — *Utilizado para desenvolvimento de código e estruturação da análise comparativa das atividades.*
+- **Tool:** ChatGPT — *Used to improve writing clarity and flow.*
+- **Tool:** Gemini — *Used for code development and structuring the comparative analysis across activities.*
